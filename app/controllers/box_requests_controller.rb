@@ -1,13 +1,20 @@
 class BoxRequestsController < ApplicationController
   before_action :set_box_request, only: %i[show edit update destroy]
 
+  # Scopes that may be invoked via the index filter_by parameter.
+  FILTER_SCOPES = %w[
+    requested review_in_progress reviewed design_in_progress designed
+    research_in_progress researched assembly_in_progress assembled
+    shipping_in_progress shipped follow_up_in_progress followed_up
+  ].freeze
+
   # GET /box_requests
   # GET /box_requests.json
   def index
     @box_requests = BoxRequest.order(created_at: :desc)
 
-    if params[:filter_by].present?
-      (filter_attr = params[:filter_by])
+    if params[:filter_by].present? && FILTER_SCOPES.include?(params[:filter_by])
+      filter_attr = params[:filter_by]
       @box_requests = @box_requests.public_send(filter_attr)
       @box_requests.where(reviewed_by_id: params[:current_user_id]) if params[:current_user_id].present?
     end
